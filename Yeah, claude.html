@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enlace Químico — Por: Joel Domínguez Pérez </title>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@400;600&family=IBM+Plex+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0d0f14;--surface:#13161e;--surface2:#1a1e28;
+    --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);
+    --text:#e8eaf0;--muted:#7a7f92;
+    --accent:#5b8dee;--accent2:#3cd8a0;
+    --warn:#f0a044;--danger:#e85d5d;
+    --ionic:#e85d5d;--cov-polar:#f0a044;--cov-np:#3cd8a0;--metallic:#8b7fe8;
+    --font-serif:'Spectral',Georgia,serif;
+    --font-sans:'DM Sans',system-ui,sans-serif;
+    --font-mono:'IBM Plex Mono',monospace;
+    --r:12px;--r2:8px;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:var(--font-sans);font-size:15px;line-height:1.65;min-height:100vh;}
+
+  header{border-bottom:1px solid var(--border);padding:22px 32px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+  header h1{font-family:var(--font-serif);font-size:1.6rem;font-weight:600;letter-spacing:-.02em;color:#fff;}
+  header p{font-size:13px;color:var(--muted);flex:1;}
+  .badge{font-family:var(--font-mono);font-size:11px;background:rgba(91,141,238,.15);color:var(--accent);border:1px solid rgba(91,141,238,.25);border-radius:4px;padding:2px 7px;white-space:nowrap;}
+
+  /* Share button */
+  .share-btn{display:flex;align-items:center;gap:7px;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;padding:7px 14px;font-family:var(--font-sans);font-size:13px;color:var(--text);cursor:pointer;transition:all .15s;white-space:nowrap;}
+  .share-btn:hover{border-color:var(--accent2);color:var(--accent2);}
+  .share-btn svg{flex-shrink:0;}
+
+  /* Share modal */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .2s;}
+  .modal-overlay.open{opacity:1;pointer-events:all;}
+  .modal{background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);padding:28px;width:100%;max-width:520px;transform:translateY(8px);transition:transform .2s;}
+  .modal-overlay.open .modal{transform:translateY(0);}
+  .modal-title{font-family:var(--font-serif);font-size:1.2rem;color:#fff;margin-bottom:6px;}
+  .modal-sub{font-size:13px;color:var(--muted);margin-bottom:20px;}
+  .share-option{display:flex;align-items:center;gap:12px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r2);padding:14px 16px;margin-bottom:10px;}
+  .share-option-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px;}
+  .share-option-info{flex:1;}
+  .share-option-title{font-size:14px;font-weight:500;color:#fff;margin-bottom:2px;}
+  .share-option-desc{font-size:12px;color:var(--muted);}
+  .share-option-btn{background:var(--surface);border:1px solid var(--border2);border-radius:6px;padding:6px 14px;font-size:12px;font-family:var(--font-mono);color:var(--accent);cursor:pointer;transition:all .15s;white-space:nowrap;}
+  .share-option-btn:hover{background:rgba(91,141,238,.12);border-color:var(--accent);}
+  .share-option-btn.success{color:var(--accent2);border-color:var(--accent2);}
+  .url-box{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:8px 12px;font-family:var(--font-mono);font-size:11px;color:var(--muted);word-break:break-all;margin-top:8px;line-height:1.5;}
+  .modal-close{float:right;background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;line-height:1;padding:0 4px;}
+  .modal-close:hover{color:#fff;}
+
+  /* Layout */
+  .app{max-width:1160px;margin:0 auto;padding:28px 24px 64px;display:grid;gap:22px;}
+  .row-2{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+  @media(max-width:700px){.row-2{grid-template-columns:1fr;}}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px 22px;transition:border-color .2s;}
+  .card:focus-within{border-color:var(--border2);}
+  .card-label{font-size:11px;font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:12px;}
+
+  /* Tabs for selector */
+  .sel-tabs{display:flex;gap:4px;margin-bottom:12px;}
+  .sel-tab{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-size:12px;font-family:var(--font-mono);color:var(--muted);cursor:pointer;transition:all .15s;text-align:center;}
+  .sel-tab.active{background:rgba(91,141,238,.15);border-color:var(--accent);color:var(--accent);}
+
+  /* Search selector */
+  .el-selector{position:relative;}
+  .el-selector input[type="text"]{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--r2);color:var(--text);font-family:var(--font-sans);font-size:14px;padding:9px 14px;outline:none;transition:border-color .2s;}
+  .el-selector input[type="text"]:focus{border-color:var(--accent);}
+  .el-selector input[type="text"]::placeholder{color:var(--muted);}
+  .dropdown{position:absolute;top:calc(100% + 4px);left:0;right:0;background:#1e2332;border:1px solid var(--border2);border-radius:var(--r2);max-height:210px;overflow-y:auto;z-index:100;display:none;scrollbar-width:thin;scrollbar-color:var(--border2) transparent;}
+  .dropdown.open{display:block;}
+  .dropdown-item{display:flex;align-items:center;gap:10px;padding:8px 14px;cursor:pointer;transition:background .12s;border-bottom:1px solid var(--border);}
+  .dropdown-item:last-child{border-bottom:none;}
+  .dropdown-item:hover,.dropdown-item.active{background:rgba(91,141,238,.12);}
+  .dropdown-item .sym{font-family:var(--font-mono);font-size:14px;font-weight:500;color:#fff;min-width:26px;}
+  .dropdown-item .dname{font-size:13px;color:var(--text);flex:1;}
+  .dropdown-item .dan{font-size:10px;color:var(--muted);font-family:var(--font-mono);}
+
+  /* Periodic table mini */
+  .pt-wrap{overflow-x:auto;padding-bottom:4px;}
+  .pt-grid{display:grid;grid-template-columns:repeat(18,1fr);gap:2px;min-width:560px;}
+  .pt-cell{aspect-ratio:1;border-radius:3px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:9px;font-weight:500;transition:all .12s;border:1px solid transparent;color:rgba(255,255,255,.7);line-height:1;}
+  .pt-cell:hover{transform:scale(1.15);z-index:10;position:relative;}
+  .pt-cell.selected{border-color:#fff;color:#fff;transform:scale(1.15);z-index:10;position:relative;}
+  .pt-cell.empty{cursor:default;background:transparent;}
+  .pt-cell.type-metal{background:#2a3a5c;}
+  .pt-cell.type-nonmetal{background:#1e4a38;}
+  .pt-cell.type-metalloid{background:#3a3520;}
+  .pt-cell.type-noble{background:#2a2040;}
+  .pt-cell.type-lanthanide{background:#2a2a3a;}
+  .pt-cell.type-actinide{background:#3a2a2a;}
+  .pt-cell:hover.type-metal{background:#3a5080;}
+  .pt-cell:hover.type-nonmetal{background:#2a6050;}
+  .pt-cell:hover.type-metalloid{background:#504828;}
+  .pt-cell:hover.type-noble{background:#3a2a58;}
+  .pt-cell.selected.type-metal,.pt-cell.selected.type-nonmetal,.pt-cell.selected.type-metalloid,.pt-cell.selected.type-noble,.pt-cell.selected.type-lanthanide,.pt-cell.selected.type-actinide{background:var(--accent);color:#fff;border-color:rgba(255,255,255,.6);}
+  .pt-legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+  .pt-legend-item{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--muted);}
+  .pt-legend-swatch{width:10px;height:10px;border-radius:2px;}
+
+  /* Element display */
+  .element-display{margin-top:14px;display:none;}
+  .element-display.visible{display:block;}
+  .element-box{display:flex;align-items:center;gap:14px;background:var(--surface2);border-radius:var(--r2);padding:12px 14px;border:1px solid var(--border);}
+  .element-symbol{font-family:var(--font-mono);font-size:2.4rem;font-weight:500;color:#fff;line-height:1;min-width:48px;text-align:center;}
+  .element-info{flex:1;}
+  .element-name{font-size:14px;font-weight:500;color:#fff;}
+  .element-detail{font-size:11px;color:var(--muted);margin-top:2px;}
+  .chi-block{text-align:right;}
+  .chi-val{font-family:var(--font-mono);font-size:1.3rem;font-weight:500;color:var(--accent);line-height:1;}
+  .chi-label{font-size:10px;color:var(--muted);margin-top:2px;}
+  .ar-val{font-family:var(--font-mono);font-size:11px;color:var(--muted);margin-top:3px;}
+
+  /* Result */
+  .result-panel{opacity:0;transform:translateY(8px);transition:opacity .4s,transform .4s;pointer-events:none;}
+  .result-panel.active{opacity:1;transform:translateY(0);pointer-events:all;}
+  .bond-type-banner{border-radius:var(--r);padding:18px 22px;display:flex;align-items:center;gap:18px;border:1px solid var(--border2);margin-bottom:18px;position:relative;overflow:hidden;}
+  .bond-type-banner::before{content:'';position:absolute;inset:0;opacity:.06;background:currentColor;}
+  .bond-icon{font-size:2.2rem;line-height:1;flex-shrink:0;}
+  .bond-title{font-family:var(--font-serif);font-size:1.4rem;font-weight:600;color:#fff;}
+  .bond-sub{font-size:13px;color:var(--muted);margin-top:2px;}
+  .bond-delta{margin-left:auto;text-align:right;flex-shrink:0;}
+  .bond-delta-val{font-family:var(--font-mono);font-size:1.7rem;font-weight:500;line-height:1;}
+  .bond-delta-label{font-size:10px;color:var(--muted);margin-top:2px;}
+  .bond-ionic{color:var(--ionic);}
+  .bond-polar{color:var(--cov-polar);}
+  .bond-nonpolar{color:var(--cov-np);}
+  .bond-metallic{color:var(--metallic);}
+
+  .delta-bar-wrap{margin:16px 0;}
+  .delta-bar-track{height:6px;background:var(--surface2);border-radius:3px;position:relative;}
+  .delta-bar-fill{height:100%;border-radius:3px;transition:width .6s cubic-bezier(.25,.8,.25,1);background:linear-gradient(90deg,var(--cov-np) 0%,var(--cov-polar) 40%,var(--ionic) 70%);position:relative;}
+  .delta-bar-zones{display:flex;font-size:10px;color:var(--muted);font-family:var(--font-mono);margin-top:5px;justify-content:space-between;}
+  .delta-needle{position:absolute;top:-4px;width:2px;height:14px;background:#fff;border-radius:1px;transform:translateX(-50%);transition:left .6s cubic-bezier(.25,.8,.25,1);}
+
+  .section-title{font-size:11px;font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+  .section-title::after{content:'';flex:1;height:1px;background:var(--border);}
+
+  .explain-block{background:var(--surface2);border-left:3px solid var(--accent);border-radius:0 var(--r2) var(--r2) 0;padding:13px 15px;font-size:13.5px;line-height:1.75;color:var(--text);margin-bottom:14px;}
+  .explain-block.ionic{border-left-color:var(--ionic);}
+  .explain-block.polar{border-left-color:var(--cov-polar);}
+  .explain-block.nonpolar{border-left-color:var(--cov-np);}
+  .explain-block.metallic{border-left-color:var(--metallic);}
+
+  #arkel-svg{width:100%;height:auto;display:block;}
+  .arkel-card{padding:18px;}
+  .sci-note{background:rgba(91,141,238,.08);border:1px solid rgba(91,141,238,.18);border-radius:var(--r2);padding:13px 15px;font-size:13px;line-height:1.7;}
+  .sci-note-label{font-family:var(--font-mono);font-size:10px;color:var(--accent);text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px;font-weight:500;}
+
+  .chi-compare{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:var(--surface2);border-radius:var(--r2);border:1px solid var(--border);overflow:hidden;margin-bottom:16px;}
+  .chi-cell{padding:11px 14px;text-align:center;}
+  .chi-cell-mid{border-left:1px solid var(--border);border-right:1px solid var(--border);padding:9px 12px;background:var(--surface);}
+  .chi-cell-name{font-size:11px;color:var(--muted);margin-bottom:3px;}
+  .chi-cell-val{font-family:var(--font-mono);font-size:1.25rem;font-weight:500;color:var(--accent);}
+  .chi-cell-mid .chi-cell-val{color:var(--muted);font-size:.95rem;}
+  .chi-cell-ar{font-family:var(--font-mono);font-size:10px;color:var(--muted);margin-top:2px;}
+
+  .arkel-desc{margin-top:14px;font-size:13.5px;line-height:1.75;color:var(--text);}
+  .arkel-metric-row{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap;}
+  .arkel-metric{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r2);padding:9px 13px;flex:1;min-width:120px;}
+  .arkel-metric-label{font-size:10px;color:var(--muted);font-family:var(--font-mono);margin-bottom:3px;}
+  .arkel-metric-val{font-family:var(--font-mono);font-size:1.1rem;font-weight:500;color:var(--accent2);}
+
+  .limit-note{background:rgba(240,160,68,.06);border:1px solid rgba(240,160,68,.18);border-radius:var(--r2);padding:11px 14px;font-size:12px;line-height:1.65;color:var(--muted);margin-top:14px;}
+  .limit-note-label{font-family:var(--font-mono);font-size:10px;color:var(--warn);text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px;}
+
+  .examples-row{display:flex;flex-wrap:wrap;gap:7px;}
+  .example-btn{background:var(--surface2);border:1px solid var(--border2);border-radius:6px;padding:5px 11px;font-size:12px;font-family:var(--font-mono);color:var(--muted);cursor:pointer;transition:all .15s;}
+  .example-btn:hover{background:rgba(91,141,238,.12);border-color:var(--accent);color:var(--accent);}
+
+  .placeholder-msg{text-align:center;padding:36px 20px;color:var(--muted);font-size:13px;}
+  .placeholder-msg span{display:block;font-size:2rem;margin-bottom:8px;opacity:.3;}
+  ::-webkit-scrollbar{width:6px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Enlace Químico</h1>
+  <p>Analizador interactivo · Tabla periódica completa</p>
+  <span class="badge">v3.0 · 118 elementos</span>
+  <button class="share-btn" onclick="openShare()">
+    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
+    Compartir
+  </button>
+</header>
+
+<!-- Share modal -->
+<div class="modal-overlay" id="share-modal" onclick="closeShareIfOutside(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeShare()">×</button>
+    <div class="modal-title">Compartir aplicación</div>
+    <div class="modal-sub">Elige cómo quieres compartir esta herramienta.</div>
+
+    <div class="share-option">
+      <div class="share-option-icon" style="background:rgba(91,141,238,.15);">📋</div>
+      <div class="share-option-info">
+        <div class="share-option-title">Copiar código fuente</div>
+        <div class="share-option-desc">Copia el HTML completo. Pégalo en cualquier editor y guárdalo como .html para usarlo sin internet.</div>
+      </div>
+      <button class="share-option-btn" id="copy-src-btn" onclick="copySource()">Copiar</button>
+    </div>
+
+    <div class="share-option">
+      <div class="share-option-icon" style="background:rgba(60,216,160,.12);">💾</div>
+      <div class="share-option-info">
+        <div class="share-option-title">Descargar archivo .html</div>
+        <div class="share-option-desc">Descarga el archivo directamente. Ábrelo con cualquier navegador, sin instalación ni internet.</div>
+      </div>
+      <button class="share-option-btn" onclick="downloadFile()">Descargar</button>
+    </div>
+
+    <div class="share-option">
+      <div class="share-option-icon" style="background:rgba(240,160,68,.12);">🔗</div>
+      <div class="share-option-info">
+        <div class="share-option-title">Enlace con selección actual</div>
+        <div class="share-option-desc">Genera un enlace que abre la app con los dos elementos que elegiste ya seleccionados.</div>
+        <div class="url-box" id="share-url-box">Selecciona dos elementos primero</div>
+      </div>
+      <button class="share-option-btn" id="copy-url-btn" onclick="copyURL()">Copiar</button>
+    </div>
+
+    <div class="share-option">
+      <div class="share-option-icon" style="background:rgba(139,127,232,.15);">📤</div>
+      <div class="share-option-info">
+        <div class="share-option-title">Subir a GitHub Pages / Netlify</div>
+        <div class="share-option-desc">Descarga el archivo y súbelo a <strong style="color:var(--text)">netlify.com/drop</strong> o <strong style="color:var(--text)">pages.github.com</strong>. Obtendrás un enlace público permanente en segundos, sin cuenta requerida en Netlify Drop.</div>
+      </div>
+      <button class="share-option-btn" onclick="window.open('https://app.netlify.com/drop','_blank')">Abrir Netlify</button>
+    </div>
+  </div>
+</div>
+
+<div class="app">
+
+  <!-- Examples -->
+  <div class="card">
+    <div class="card-label">Ejemplos rápidos</div>
+    <div class="examples-row">
+      <button class="example-btn" onclick="loadExample('Na','Cl')">Na — Cl</button>
+      <button class="example-btn" onclick="loadExample('H','H')">H — H</button>
+      <button class="example-btn" onclick="loadExample('O','H')">O — H</button>
+      <button class="example-btn" onclick="loadExample('Cu','Cu')">Cu — Cu</button>
+      <button class="example-btn" onclick="loadExample('C','O')">C — O</button>
+      <button class="example-btn" onclick="loadExample('Mg','O')">Mg — O</button>
+      <button class="example-btn" onclick="loadExample('K','F')">K — F</button>
+      <button class="example-btn" onclick="loadExample('N','H')">N — H</button>
+      <button class="example-btn" onclick="loadExample('Fe','Fe')">Fe — Fe</button>
+      <button class="example-btn" onclick="loadExample('Si','O')">Si — O</button>
+      <button class="example-btn" onclick="loadExample('Au','Au')">Au — Au</button>
+      <button class="example-btn" onclick="loadExample('Cs','F')">Cs — F</button>
+    </div>
+  </div>
+
+  <!-- Selectors -->
+  <div class="row-2">
+    <div class="card" id="card-a">
+      <div class="card-label">Elemento A</div>
+      <div class="sel-tabs">
+        <button class="sel-tab active" onclick="setMode('a','search')">Búsqueda</button>
+        <button class="sel-tab" onclick="setMode('a','table')">Tabla periódica</button>
+      </div>
+      <div id="mode-a-search">
+        <div class="el-selector">
+          <input type="text" id="inp-a" placeholder="Nombre, símbolo o número atómico…" autocomplete="off">
+          <div class="dropdown" id="dd-a"></div>
+        </div>
+      </div>
+      <div id="mode-a-table" style="display:none;">
+        <div class="pt-wrap"><div class="pt-grid" id="pt-a"></div></div>
+        <div class="pt-legend" id="pt-legend"></div>
+      </div>
+      <div class="element-display" id="disp-a">
+        <div class="element-box">
+          <div class="element-symbol" id="sym-a">—</div>
+          <div class="element-info">
+            <div class="element-name" id="name-a">—</div>
+            <div class="element-detail" id="detail-a">—</div>
+          </div>
+          <div class="chi-block">
+            <div class="chi-val" id="chi-a-val">—</div>
+            <div class="chi-label">χ Pauling</div>
+            <div class="ar-val" id="ar-a-val">AR: —</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="card-b">
+      <div class="card-label">Elemento B</div>
+      <div class="sel-tabs">
+        <button class="sel-tab active" onclick="setMode('b','search')">Búsqueda</button>
+        <button class="sel-tab" onclick="setMode('b','table')">Tabla periódica</button>
+      </div>
+      <div id="mode-b-search">
+        <div class="el-selector">
+          <input type="text" id="inp-b" placeholder="Nombre, símbolo o número atómico…" autocomplete="off">
+          <div class="dropdown" id="dd-b"></div>
+        </div>
+      </div>
+      <div id="mode-b-table" style="display:none;">
+        <div class="pt-wrap"><div class="pt-grid" id="pt-b"></div></div>
+      </div>
+      <div class="element-display" id="disp-b">
+        <div class="element-box">
+          <div class="element-symbol" id="sym-b">—</div>
+          <div class="element-info">
+            <div class="element-name" id="name-b">—</div>
+            <div class="element-detail" id="detail-b">—</div>
+          </div>
+          <div class="chi-block">
+            <div class="chi-val" id="chi-b-val">—</div>
+            <div class="chi-label">χ Pauling</div>
+            <div class="ar-val" id="ar-b-val">AR: —</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Result -->
+  <div class="result-panel" id="result-panel">
+    <div class="bond-type-banner" id="bond-banner">
+      <div class="bond-icon" id="bond-icon">⚛</div>
+      <div>
+        <div class="bond-title" id="bond-title">—</div>
+        <div class="bond-sub" id="bond-sub">—</div>
+      </div>
+      <div class="bond-delta">
+        <div class="bond-delta-val" id="bond-delta-val">—</div>
+        <div class="bond-delta-label">Δχ (Pauling)</div>
+      </div>
+    </div>
+
+    <div class="section-title">Electronegatividades comparadas</div>
+    <div class="chi-compare">
+      <div class="chi-cell">
+        <div class="chi-cell-name" id="chi-comp-name-a">—</div>
+        <div class="chi-cell-val" id="chi-comp-val-a">—</div>
+        <div class="chi-cell-ar" id="chi-comp-ar-a"></div>
+      </div>
+      <div class="chi-cell-mid">
+        <div class="chi-cell-name">Δχ</div>
+        <div class="chi-cell-val" id="chi-comp-delta">—</div>
+        <div class="chi-cell-ar" id="chi-avg"></div>
+      </div>
+      <div class="chi-cell">
+        <div class="chi-cell-name" id="chi-comp-name-b">—</div>
+        <div class="chi-cell-val" id="chi-comp-val-b">—</div>
+        <div class="chi-cell-ar" id="chi-comp-ar-b"></div>
+      </div>
+    </div>
+
+    <div class="delta-bar-wrap">
+      <div class="delta-bar-track">
+        <div class="delta-bar-fill" id="delta-bar-fill" style="width:0%">
+          <div class="delta-needle" id="delta-needle" style="left:100%"></div>
+        </div>
+      </div>
+      <div class="delta-bar-zones">
+        <span>Cov. no polar (0–0.4)</span>
+        <span>Cov. polar (0.4–1.7)</span>
+        <span>Iónico (&gt;1.7)</span>
+      </div>
+    </div>
+
+    <div class="section-title">Análisis por electronegatividad</div>
+    <div class="explain-block" id="explain-chi"></div>
+
+    <div class="section-title">Triángulo de Arkel-Ketelaar</div>
+    <div class="row-2">
+      <div class="card arkel-card">
+        <svg id="arkel-svg" viewBox="0 0 360 310" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="arkel-bg" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0%" stop-color="#8b7fe8" stop-opacity="0.18"/>
+              <stop offset="50%" stop-color="#5b8dee" stop-opacity="0.05"/>
+              <stop offset="100%" stop-color="#3cd8a0" stop-opacity="0.12"/>
+            </linearGradient>
+          </defs>
+          <polygon points="180,24 22,275 338,275" fill="url(#arkel-bg)"/>
+          <polygon points="180,275 22,275 101,150" fill="#8b7fe8" fill-opacity="0.08"/>
+          <polygon points="180,275 338,275 259,150" fill="#e85d5d" fill-opacity="0.08"/>
+          <polygon points="180,24 101,150 259,150" fill="#3cd8a0" fill-opacity="0.08"/>
+          <polygon points="180,24 22,275 338,275" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="1.5" stroke-linejoin="round"/>
+          <text x="180" y="14" fill="#3cd8a0" font-size="10" font-family="'IBM Plex Mono'" text-anchor="middle" font-weight="500">COVALENTE</text>
+          <text x="11" y="287" fill="#8b7fe8" font-size="10" font-family="'IBM Plex Mono'" text-anchor="middle">METÁLICO</text>
+          <text x="350" y="287" fill="#e85d5d" font-size="10" font-family="'IBM Plex Mono'" text-anchor="middle">IÓNICO</text>
+          <text x="13" y="158" fill="rgba(255,255,255,.25)" font-size="8" font-family="'DM Sans'" transform="rotate(-90,13,158)" text-anchor="middle">Δχ ↑</text>
+          <text x="180" y="291" fill="rgba(255,255,255,.25)" font-size="8" font-family="'DM Sans'" text-anchor="middle">χ̄ promedio →</text>
+          <text x="90" y="235" fill="#8b7fe8" font-size="8" font-family="'DM Sans'" fill-opacity="0.65" text-anchor="middle">Metálico</text>
+          <text x="268" y="235" fill="#e85d5d" font-size="8" font-family="'DM Sans'" fill-opacity="0.65" text-anchor="middle">Iónico</text>
+          <text x="180" y="115" fill="#3cd8a0" font-size="8" font-family="'DM Sans'" fill-opacity="0.65" text-anchor="middle">Covalente</text>
+          <circle id="arkel-point" cx="-200" cy="-200" r="7" fill="#fff" fill-opacity="0.9" stroke="rgba(255,255,255,.5)" stroke-width="2"/>
+          <circle id="arkel-point-inner" cx="-200" cy="-200" r="3" fill="#fff"/>
+          <text id="arkel-point-label" x="-200" y="-200" fill="#fff" font-size="9" font-family="'IBM Plex Mono'" text-anchor="start" font-weight="500"></text>
+        </svg>
+      </div>
+      <div class="card">
+        <div class="card-label">Análisis Arkel-Ketelaar</div>
+        <div class="arkel-metric-row">
+          <div class="arkel-metric">
+            <div class="arkel-metric-label">χ̄ promedio</div>
+            <div class="arkel-metric-val" id="arkel-avg">—</div>
+          </div>
+          <div class="arkel-metric">
+            <div class="arkel-metric-label">Δχ</div>
+            <div class="arkel-metric-val" id="arkel-delta">—</div>
+          </div>
+        </div>
+        <div class="arkel-desc" id="arkel-desc">—</div>
+        <div class="limit-note">
+          <div class="limit-note-label">⚠ Nota de aproximación</div>
+          El triángulo de Arkel-Ketelaar es un <em>modelo bidimensional</em>. Los enlaces reales son continuos, no categorías absolutas. Muchos compuestos exhiben carácter mixto; el modelo no contempla geometría molecular, orbitales híbridos ni efectos relativistas.
+        </div>
+      </div>
+    </div>
+
+    <div class="sci-note">
+      <div class="sci-note-label">🔬 Nota científica</div>
+      <div id="sci-note-text">—</div>
+    </div>
+  </div>
+
+  <div class="placeholder-msg" id="placeholder">
+    <span>⚛</span>
+    Selecciona dos elementos para analizar el enlace.<br>
+    Usa la búsqueda, la tabla periódica o los ejemplos rápidos.
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// TODOS LOS 118 ELEMENTOS
+// χP = Pauling  |  χAR = Allred-Rochow  |  null = no definido
+// type: metal / nonmetal / metalloid / noble / lanthanide / actinide
+// col = columna en la tabla periódica (1-18)  |  row = período (1-7)
+// ═══════════════════════════════════════════════════════════
+const ELEMENTS = {
+  H:  {name:"Hidrógeno",    sym:"H",  an:1,  mass:1.008,   χP:2.20, χAR:2.20, type:"nonmetal",  row:1, col:1 },
+  He: {name:"Helio",        sym:"He", an:2,  mass:4.003,   χP:null, χAR:null, type:"noble",     row:1, col:18},
+  Li: {name:"Litio",        sym:"Li", an:3,  mass:6.941,   χP:0.98, χAR:0.97, type:"metal",     row:2, col:1 },
+  Be: {name:"Berilio",      sym:"Be", an:4,  mass:9.012,   χP:1.57, χAR:1.47, type:"metal",     row:2, col:2 },
+  B:  {name:"Boro",         sym:"B",  an:5,  mass:10.81,   χP:2.04, χAR:2.01, type:"metalloid", row:2, col:13},
+  C:  {name:"Carbono",      sym:"C",  an:6,  mass:12.011,  χP:2.55, χAR:2.50, type:"nonmetal",  row:2, col:14},
+  N:  {name:"Nitrógeno",    sym:"N",  an:7,  mass:14.007,  χP:3.04, χAR:3.07, type:"nonmetal",  row:2, col:15},
+  O:  {name:"Oxígeno",      sym:"O",  an:8,  mass:15.999,  χP:3.44, χAR:3.50, type:"nonmetal",  row:2, col:16},
+  F:  {name:"Flúor",        sym:"F",  an:9,  mass:18.998,  χP:3.98, χAR:4.10, type:"nonmetal",  row:2, col:17},
+  Ne: {name:"Neón",         sym:"Ne", an:10, mass:20.180,  χP:null, χAR:null, type:"noble",     row:2, col:18},
+  Na: {name:"Sodio",        sym:"Na", an:11, mass:22.990,  χP:0.93, χAR:1.01, type:"metal",     row:3, col:1 },
+  Mg: {name:"Magnesio",     sym:"Mg", an:12, mass:24.305,  χP:1.31, χAR:1.23, type:"metal",     row:3, col:2 },
+  Al: {name:"Aluminio",     sym:"Al", an:13, mass:26.982,  χP:1.61, χAR:1.47, type:"metal",     row:3, col:13},
+  Si: {name:"Silicio",      sym:"Si", an:14, mass:28.086,  χP:1.90, χAR:1.74, type:"metalloid", row:3, col:14},
+  P:  {name:"Fósforo",      sym:"P",  an:15, mass:30.974,  χP:2.19, χAR:2.06, type:"nonmetal",  row:3, col:15},
+  S:  {name:"Azufre",       sym:"S",  an:16, mass:32.060,  χP:2.58, χAR:2.44, type:"nonmetal",  row:3, col:16},
+  Cl: {name:"Cloro",        sym:"Cl", an:17, mass:35.453,  χP:3.16, χAR:2.83, type:"nonmetal",  row:3, col:17},
+  Ar: {name:"Argón",        sym:"Ar", an:18, mass:39.948,  χP:null, χAR:null, type:"noble",     row:3, col:18},
+  K:  {name:"Potasio",      sym:"K",  an:19, mass:39.098,  χP:0.82, χAR:0.91, type:"metal",     row:4, col:1 },
+  Ca: {name:"Calcio",       sym:"Ca", an:20, mass:40.078,  χP:1.00, χAR:1.04, type:"metal",     row:4, col:2 },
+  Sc: {name:"Escandio",     sym:"Sc", an:21, mass:44.956,  χP:1.36, χAR:1.20, type:"metal",     row:4, col:3 },
+  Ti: {name:"Titanio",      sym:"Ti", an:22, mass:47.867,  χP:1.54, χAR:1.32, type:"metal",     row:4, col:4 },
+  V:  {name:"Vanadio",      sym:"V",  an:23, mass:50.942,  χP:1.63, χAR:1.45, type:"metal",     row:4, col:5 },
+  Cr: {name:"Cromo",        sym:"Cr", an:24, mass:51.996,  χP:1.66, χAR:1.56, type:"metal",     row:4, col:6 },
+  Mn: {name:"Manganeso",    sym:"Mn", an:25, mass:54.938,  χP:1.55, χAR:1.60, type:"metal",     row:4, col:7 },
+  Fe: {name:"Hierro",       sym:"Fe", an:26, mass:55.845,  χP:1.83, χAR:1.64, type:"metal",     row:4, col:8 },
+  Co: {name:"Cobalto",      sym:"Co", an:27, mass:58.933,  χP:1.88, χAR:1.70, type:"metal",     row:4, col:9 },
+  Ni: {name:"Níquel",       sym:"Ni", an:28, mass:58.693,  χP:1.91, χAR:1.75, type:"metal",     row:4, col:10},
+  Cu: {name:"Cobre",        sym:"Cu", an:29, mass:63.546,  χP:1.90, χAR:1.75, type:"metal",     row:4, col:11},
+  Zn: {name:"Zinc",         sym:"Zn", an:30, mass:65.38,   χP:1.65, χAR:1.66, type:"metal",     row:4, col:12},
+  Ga: {name:"Galio",        sym:"Ga", an:31, mass:69.723,  χP:1.81, χAR:2.01, type:"metal",     row:4, col:13},
+  Ge: {name:"Germanio",     sym:"Ge", an:32, mass:72.630,  χP:2.01, χAR:2.00, type:"metalloid", row:4, col:14},
+  As: {name:"Arsénico",     sym:"As", an:33, mass:74.922,  χP:2.18, χAR:2.20, type:"metalloid", row:4, col:15},
+  Se: {name:"Selenio",      sym:"Se", an:34, mass:78.971,  χP:2.55, χAR:2.48, type:"nonmetal",  row:4, col:16},
+  Br: {name:"Bromo",        sym:"Br", an:35, mass:79.904,  χP:2.96, χAR:2.74, type:"nonmetal",  row:4, col:17},
+  Kr: {name:"Kriptón",      sym:"Kr", an:36, mass:83.798,  χP:null, χAR:null, type:"noble",     row:4, col:18},
+  Rb: {name:"Rubidio",      sym:"Rb", an:37, mass:85.468,  χP:0.82, χAR:0.89, type:"metal",     row:5, col:1 },
+  Sr: {name:"Estroncio",    sym:"Sr", an:38, mass:87.62,   χP:0.95, χAR:0.99, type:"metal",     row:5, col:2 },
+  Y:  {name:"Itrio",        sym:"Y",  an:39, mass:88.906,  χP:1.22, χAR:1.11, type:"metal",     row:5, col:3 },
+  Zr: {name:"Circonio",     sym:"Zr", an:40, mass:91.224,  χP:1.33, χAR:1.22, type:"metal",     row:5, col:4 },
+  Nb: {name:"Niobio",       sym:"Nb", an:41, mass:92.906,  χP:1.60, χAR:1.23, type:"metal",     row:5, col:5 },
+  Mo: {name:"Molibdeno",    sym:"Mo", an:42, mass:95.96,   χP:2.16, χAR:1.30, type:"metal",     row:5, col:6 },
+  Tc: {name:"Tecnecio",     sym:"Tc", an:43, mass:98,      χP:1.90, χAR:1.36, type:"metal",     row:5, col:7 },
+  Ru: {name:"Rutenio",      sym:"Ru", an:44, mass:101.07,  χP:2.20, χAR:1.42, type:"metal",     row:5, col:8 },
+  Rh: {name:"Rodio",        sym:"Rh", an:45, mass:102.906, χP:2.28, χAR:1.45, type:"metal",     row:5, col:9 },
+  Pd: {name:"Paladio",      sym:"Pd", an:46, mass:106.42,  χP:2.20, χAR:1.35, type:"metal",     row:5, col:10},
+  Ag: {name:"Plata",        sym:"Ag", an:47, mass:107.868, χP:1.93, χAR:1.42, type:"metal",     row:5, col:11},
+  Cd: {name:"Cadmio",       sym:"Cd", an:48, mass:112.411, χP:1.69, χAR:1.46, type:"metal",     row:5, col:12},
+  In: {name:"Indio",        sym:"In", an:49, mass:114.818, χP:1.78, χAR:1.49, type:"metal",     row:5, col:13},
+  Sn: {name:"Estaño",       sym:"Sn", an:50, mass:118.710, χP:1.96, χAR:1.72, type:"metal",     row:5, col:14},
+  Sb: {name:"Antimonio",    sym:"Sb", an:51, mass:121.760, χP:2.05, χAR:1.82, type:"metalloid", row:5, col:15},
+  Te: {name:"Teluro",       sym:"Te", an:52, mass:127.60,  χP:2.10, χAR:2.01, type:"metalloid", row:5, col:16},
+  I:  {name:"Yodo",         sym:"I",  an:53, mass:126.904, χP:2.66, χAR:2.21, type:"nonmetal",  row:5, col:17},
+  Xe: {name:"Xenón",        sym:"Xe", an:54, mass:131.293, χP:2.60, χAR:null, type:"noble",     row:5, col:18},
+  Cs: {name:"Cesio",        sym:"Cs", an:55, mass:132.905, χP:0.79, χAR:0.86, type:"metal",     row:6, col:1 },
+  Ba: {name:"Bario",        sym:"Ba", an:56, mass:137.327, χP:0.89, χAR:0.97, type:"metal",     row:6, col:2 },
+  La: {name:"Lantano",      sym:"La", an:57, mass:138.905, χP:1.10, χAR:1.08, type:"lanthanide",row:8, col:3 },
+  Ce: {name:"Cerio",        sym:"Ce", an:58, mass:140.116, χP:1.12, χAR:null, type:"lanthanide",row:8, col:4 },
+  Pr: {name:"Praseodimio",  sym:"Pr", an:59, mass:140.908, χP:1.13, χAR:null, type:"lanthanide",row:8, col:5 },
+  Nd: {name:"Neodimio",     sym:"Nd", an:60, mass:144.242, χP:1.14, χAR:null, type:"lanthanide",row:8, col:6 },
+  Pm: {name:"Prometio",     sym:"Pm", an:61, mass:145,     χP:1.13, χAR:null, type:"lanthanide",row:8, col:7 },
+  Sm: {name:"Samario",      sym:"Sm", an:62, mass:150.36,  χP:1.17, χAR:null, type:"lanthanide",row:8, col:8 },
+  Eu: {name:"Europio",      sym:"Eu", an:63, mass:151.964, χP:1.20, χAR:null, type:"lanthanide",row:8, col:9 },
+  Gd: {name:"Gadolinio",    sym:"Gd", an:64, mass:157.25,  χP:1.20, χAR:null, type:"lanthanide",row:8, col:10},
+  Tb: {name:"Terbio",       sym:"Tb", an:65, mass:158.925, χP:1.10, χAR:null, type:"lanthanide",row:8, col:11},
+  Dy: {name:"Disprosio",    sym:"Dy", an:66, mass:162.500, χP:1.22, χAR:null, type:"lanthanide",row:8, col:12},
+  Ho: {name:"Holmio",       sym:"Ho", an:67, mass:164.930, χP:1.23, χAR:null, type:"lanthanide",row:8, col:13},
+  Er: {name:"Erbio",        sym:"Er", an:68, mass:167.259, χP:1.24, χAR:null, type:"lanthanide",row:8, col:14},
+  Tm: {name:"Tulio",        sym:"Tm", an:69, mass:168.934, χP:1.25, χAR:null, type:"lanthanide",row:8, col:15},
+  Yb: {name:"Iterbio",      sym:"Yb", an:70, mass:173.045, χP:1.10, χAR:null, type:"lanthanide",row:8, col:16},
+  Lu: {name:"Lutecio",      sym:"Lu", an:71, mass:174.967, χP:1.27, χAR:null, type:"lanthanide",row:8, col:17},
+  Hf: {name:"Hafnio",       sym:"Hf", an:72, mass:178.49,  χP:1.30, χAR:null, type:"metal",     row:6, col:4 },
+  Ta: {name:"Tántalo",      sym:"Ta", an:73, mass:180.948, χP:1.50, χAR:null, type:"metal",     row:6, col:5 },
+  W:  {name:"Wolframio",    sym:"W",  an:74, mass:183.84,  χP:2.36, χAR:null, type:"metal",     row:6, col:6 },
+  Re: {name:"Renio",        sym:"Re", an:75, mass:186.207, χP:1.90, χAR:null, type:"metal",     row:6, col:7 },
+  Os: {name:"Osmio",        sym:"Os", an:76, mass:190.23,  χP:2.20, χAR:null, type:"metal",     row:6, col:8 },
+  Ir: {name:"Iridio",       sym:"Ir", an:77, mass:192.217, χP:2.20, χAR:null, type:"metal",     row:6, col:9 },
+  Pt: {name:"Platino",      sym:"Pt", an:78, mass:195.084, χP:2.28, χAR:1.44, type:"metal",     row:6, col:10},
+  Au: {name:"Oro",          sym:"Au", an:79, mass:196.967, χP:2.54, χAR:1.42, type:"metal",     row:6, col:11},
+  Hg: {name:"Mercurio",     sym:"Hg", an:80, mass:200.592, χP:2.00, χAR:1.44, type:"metal",     row:6, col:12},
+  Tl: {name:"Talio",        sym:"Tl", an:81, mass:204.383, χP:1.62, χAR:1.44, type:"metal",     row:6, col:13},
+  Pb: {name:"Plomo",        sym:"Pb", an:82, mass:207.2,   χP:2.33, χAR:1.55, type:"metal",     row:6, col:14},
+  Bi: {name:"Bismuto",      sym:"Bi", an:83, mass:208.980, χP:2.02, χAR:1.67, type:"metal",     row:6, col:15},
+  Po: {name:"Polonio",      sym:"Po", an:84, mass:209,     χP:2.00, χAR:null, type:"metalloid", row:6, col:16},
+  At: {name:"Astato",       sym:"At", an:85, mass:210,     χP:2.20, χAR:null, type:"metalloid", row:6, col:17},
+  Rn: {name:"Radón",        sym:"Rn", an:86, mass:222,     χP:null, χAR:null, type:"noble",     row:6, col:18},
+  Fr: {name:"Francio",      sym:"Fr", an:87, mass:223,     χP:0.70, χAR:null, type:"metal",     row:7, col:1 },
+  Ra: {name:"Radio",        sym:"Ra", an:88, mass:226,     χP:0.90, χAR:null, type:"metal",     row:7, col:2 },
+  Ac: {name:"Actinio",      sym:"Ac", an:89, mass:227,     χP:1.10, χAR:null, type:"actinide",  row:9, col:3 },
+  Th: {name:"Torio",        sym:"Th", an:90, mass:232.038, χP:1.30, χAR:null, type:"actinide",  row:9, col:4 },
+  Pa: {name:"Protactinio",  sym:"Pa", an:91, mass:231.036, χP:1.50, χAR:null, type:"actinide",  row:9, col:5 },
+  U:  {name:"Uranio",       sym:"U",  an:92, mass:238.029, χP:1.38, χAR:null, type:"actinide",  row:9, col:6 },
+  Np: {name:"Neptunio",     sym:"Np", an:93, mass:237,     χP:1.36, χAR:null, type:"actinide",  row:9, col:7 },
+  Pu: {name:"Plutonio",     sym:"Pu", an:94, mass:244,     χP:1.28, χAR:null, type:"actinide",  row:9, col:8 },
+  Am: {name:"Americio",     sym:"Am", an:95, mass:243,     χP:1.13, χAR:null, type:"actinide",  row:9, col:9 },
+  Cm: {name:"Curio",        sym:"Cm", an:96, mass:247,     χP:1.28, χAR:null, type:"actinide",  row:9, col:10},
+  Bk: {name:"Berkelio",     sym:"Bk", an:97, mass:247,     χP:1.30, χAR:null, type:"actinide",  row:9, col:11},
+  Cf: {name:"Californio",   sym:"Cf", an:98, mass:251,     χP:1.30, χAR:null, type:"actinide",  row:9, col:12},
+  Es: {name:"Einstenio",    sym:"Es", an:99, mass:252,     χP:1.30, χAR:null, type:"actinide",  row:9, col:13},
+  Fm: {name:"Fermio",       sym:"Fm", an:100,mass:257,     χP:1.30, χAR:null, type:"actinide",  row:9, col:14},
+  Md: {name:"Mendelevio",   sym:"Md", an:101,mass:258,     χP:1.30, χAR:null, type:"actinide",  row:9, col:15},
+  No: {name:"Nobelio",      sym:"No", an:102,mass:259,     χP:1.30, χAR:null, type:"actinide",  row:9, col:16},
+  Lr: {name:"Laurencio",    sym:"Lr", an:103,mass:266,     χP:1.30, χAR:null, type:"actinide",  row:9, col:17},
+  Rf: {name:"Rutherfordio", sym:"Rf", an:104,mass:267,     χP:null, χAR:null, type:"metal",     row:7, col:4 },
+  Db: {name:"Dubnio",       sym:"Db", an:105,mass:268,     χP:null, χAR:null, type:"metal",     row:7, col:5 },
+  Sg: {name:"Seaborgio",    sym:"Sg", an:106,mass:269,     χP:null, χAR:null, type:"metal",     row:7, col:6 },
+  Bh: {name:"Bohrio",       sym:"Bh", an:107,mass:270,     χP:null, χAR:null, type:"metal",     row:7, col:7 },
+  Hs: {name:"Hasio",        sym:"Hs", an:108,mass:277,     χP:null, χAR:null, type:"metal",     row:7, col:8 },
+  Mt: {name:"Meitnerio",    sym:"Mt", an:109,mass:278,     χP:null, χAR:null, type:"metal",     row:7, col:9 },
+  Ds: {name:"Darmstadtio",  sym:"Ds", an:110,mass:281,     χP:null, χAR:null, type:"metal",     row:7, col:10},
+  Rg: {name:"Roentgenio",   sym:"Rg", an:111,mass:282,     χP:null, χAR:null, type:"metal",     row:7, col:11},
+  Cn: {name:"Copernicio",   sym:"Cn", an:112,mass:285,     χP:null, χAR:null, type:"metal",     row:7, col:12},
+  Nh: {name:"Nihonio",      sym:"Nh", an:113,mass:286,     χP:null, χAR:null, type:"metal",     row:7, col:13},
+  Fl: {name:"Flerovio",     sym:"Fl", an:114,mass:289,     χP:null, χAR:null, type:"metal",     row:7, col:14},
+  Mc: {name:"Moscovio",     sym:"Mc", an:115,mass:290,     χP:null, χAR:null, type:"metal",     row:7, col:15},
+  Lv: {name:"Livermorio",   sym:"Lv", an:116,mass:293,     χP:null, χAR:null, type:"metal",     row:7, col:16},
+  Ts: {name:"Teneso",       sym:"Ts", an:117,mass:294,     χP:null, χAR:null, type:"metalloid", row:7, col:17},
+  Og: {name:"Oganesón",     sym:"Og", an:118,mass:294,     χP:null, χAR:null, type:"noble",     row:7, col:18},
+};
+
+// ═══════════════════════════════════════════════════════
+// NOTAS CIENTÍFICAS
+// ═══════════════════════════════════════════════════════
+const SCI_NOTES = {
+  ionic:`Los compuestos iónicos forman redes cristalinas con geometría altamente ordenada. El NaCl adopta estructura cúbica de caras centradas. Importante: el "enlace iónico puro" no existe —incluso en KF hay un ~9% de carácter covalente, predicho por Pauling y confirmado por espectroscopía. El umbral Δχ ≥ 1.7 es una <em>guía</em>, no una frontera absoluta. El carácter iónico porcentual puede estimarse con la función de Pauling: %iónico ≈ (1 − e<sup>−0.25·Δχ²</sup>) × 100.`,
+  polar:`Los enlaces covalentes polares son la base de fenómenos como la tensión superficial del agua, los puentes de hidrógeno y la solvatación. El momento dipolar (μ = q·d) cuantifica esta polaridad. Un caso célebre: la molécula de CO tiene Δχ = 0.89, lo que predice un dipolo significativo, pero experimentalmente este es casi nulo porque la deslocalización electrónica y los pares solitarios se compensan. Esto ilustra la limitación del modelo de electronegatividad cuando actúa solo.`,
+  nonpolar:`Los enlaces covalentes no polares se estabilizan por solapamiento orbital máximo. Sin embargo, "no polar" no significa "sin interacciones": las fuerzas de dispersión de London —inducción de dipolos instantáneos— son responsables de la licuación de gases nobles y de la cohesión de moléculas como N₂, Cl₂ y los alcanos. Estas fuerzas escalan con el número de electrones, por eso el I₂ es sólido a temperatura ambiente mientras el F₂ es gaseoso.`,
+  metallic:`El enlace metálico se describe mejor con la teoría de bandas: los electrones de valencia forman bandas de energía continua accesibles colectivamente. Esto explica conductividad, maleabilidad y lustre. En el modelo del "mar de electrones" (Drude, 1900), cationes metálicos flotan en una nube deslocalizada. Cu y Ag son excelentes conductores porque sus bandas <em>d</em> y <em>s</em> se solapan, reduciendo la resistencia al flujo electrónico. El wolframio (W), con punto de fusión más alto de todos los metales (3422°C), ilustra cuán intenso puede ser el enlace metálico.`,
+  none:`Los gases nobles (He, Ne, Ar, Kr, Xe, Rn) tienen capa de valencia completa y electronegatividad no definida en la escala de Pauling. No forman enlaces convencionales en condiciones normales. No obstante, bajo condiciones extremas se han sintetizado compuestos de xenón (XeF₂, XeF₄, XeO₃), abriendo un campo conocido como "química de gases nobles". Para elementos superpesados (Z > 103), las electronegatividades son objeto de investigación activa y no hay valores experimentales consolidados.`
+};
+
+// ═══════════════════════════════════════════════════════
+// LÓGICA QUÍMICA
+// ═══════════════════════════════════════════════════════
+function getBondData(eA, eB) {
+  const isMetalA = ['metal','metalloid','lanthanide','actinide'].includes(eA.type);
+  const isMetalB = ['metal','metalloid','lanthanide','actinide'].includes(eB.type);
+  const bothMetal = isMetalA && isMetalB;
+  const nochiA = eA.χP === null;
+  const nochiB = eB.χP === null;
+
+  if (nochiA || nochiB) {
+    return {type:'none',label:'No clasificable',icon:'⚠',
+      sub:`Uno o ambos elementos no tienen electronegatividad definida (gas noble o elemento superpesado)`,
+      color:'muted',delta:null,avg:null};
+  }
+  const delta = Math.abs(eA.χP - eB.χP);
+  const avg = (eA.χP + eB.χP) / 2;
+  if (bothMetal) return {type:'metallic',label:'Enlace metálico',icon:'🔩',
+    sub:`Ambos son metales: ${eA.name} y ${eB.name}`,color:'metallic',delta,avg};
+  if (delta >= 1.7) return {type:'ionic',label:'Enlace iónico',icon:'⚡',
+    sub:`Transferencia neta de electrones (Δχ = ${delta.toFixed(2)})`,color:'ionic',delta,avg};
+  if (delta >= 0.4) return {type:'polar',label:'Covalente polar',icon:'↔',
+    sub:`Compartición asimétrica de electrones (Δχ = ${delta.toFixed(2)})`,color:'polar',delta,avg};
+  return {type:'nonpolar',label:'Covalente no polar',icon:'○',
+    sub:`Distribución electrónica simétrica (Δχ = ${delta.toFixed(2)})`,color:'nonpolar',delta,avg};
+}
+
+function getExplanation(bd, eA, eB) {
+  const {type, delta, avg} = bd;
+  const pA = eA.χP ? eA.χP.toFixed(2) : 'N/D';
+  const pB = eB.χP ? eB.χP.toFixed(2) : 'N/D';
+  if (type==='none') return `Uno o ambos elementos seleccionados no tienen electronegatividad de Pauling definida. Esto es típico de gases nobles (capa cerrada, sin tendencia a enlazarse) o de elementos superpesados sintéticos (Z > 103) cuyas propiedades no han sido medidas con precisión experimental. El análisis de enlace convencional no es aplicable.`;
+  if (type==='metallic') return `La unión entre <strong>${eA.name}</strong> (χ = ${pA}) y <strong>${eB.name}</strong> (χ = ${pB}) constituye un sistema metálico: ambos átomos ceden sus electrones de valencia a una <em>banda de conducción</em> deslocalizada. La diferencia Δχ = ${delta.toFixed(2)} es relevante para estimar la segregación electrónica en aleaciones, pero no determina el tipo de enlace, que es fundamentalmente metálico independientemente de este valor. En aleaciones con Δχ grande pueden formarse fases intermetálicas con algo de carácter iónico.`;
+  if (type==='ionic') {
+    const donor = eA.χP < eB.χP ? eA : eB;
+    const acceptor = eA.χP > eB.χP ? eA : eB;
+    const pct = (100*(1-Math.exp(-0.25*delta*delta))).toFixed(0);
+    return `Con Δχ = <strong>${delta.toFixed(2)}</strong>, se supera el umbral convencional de 1.7, indicando transferencia neta de electrones. El átomo de <strong>${donor.name}</strong> (χ = ${donor.χP.toFixed(2)}) cede electrones al átomo de <strong>${acceptor.name}</strong> (χ = ${acceptor.χP.toFixed(2)}), formando iones que se atraen electrostáticamente.<br><br>Fórmula de carácter iónico (Pauling): %iónico ≈ (1 − e<sup>−0.25·Δχ²</sup>) × 100 ≈ <strong>${pct}%</strong>. Esto confirma que incluso los compuestos más iónicos retienen carácter covalente residual. Los cationes y aniones resultantes se organizan en redes cristalinas cuya geometría depende de la relación de radios iónicos.`;
+  }
+  if (type==='polar') {
+    const richer = eA.χP > eB.χP ? eA : eB;
+    const poorer = eA.χP < eB.χP ? eA : eB;
+    return `Con Δχ = <strong>${delta.toFixed(2)}</strong>, los electrones del enlace se comparten pero se desplazan hacia <strong>${richer.name}</strong> (χ = ${richer.χP.toFixed(2)}), que adquiere carga parcial negativa (δ⁻). El átomo de ${poorer.name} adquiere carga parcial positiva (δ⁺). Este <em>dipolo permanente</em> es responsable de propiedades físicas cruciales: mayor punto de ebullición, solubilidad en agua y reactividad frente a nucleófilos y electrófilos.<br><br>El momento dipolar se cuantifica como μ = q·d (en debyes). Para esta combinación, la asimetría es moderada: el enlace es polar pero la carga no está completamente transferida.`;
+  }
+  return `Con Δχ = <strong>${delta.toFixed(2)}</strong>, los átomos de <strong>${eA.name}</strong> (χ = ${pA}) y <strong>${eB.name}</strong> (χ = ${pB}) comparten electrones prácticamente por igual. La nube electrónica del enlace se distribuye simétricamente: no existe dipolo permanente.<br><br>Este tipo de enlace maximiza la estabilidad por solapamiento orbital directo. Las interacciones intermoleculares predominantes son fuerzas de dispersión de London, cuya magnitud depende de la polarizabilidad electrónica de los átomos. Aunque débiles, estas fuerzas son suficientes para condensar gases como Cl₂ o I₂ en fases líquidas o sólidas a temperatura ambiente.`;
+}
+
+function getArkelDesc(bd, eA, eB) {
+  const {type, avg, delta} = bd;
+  if (!avg && avg !== 0) return '—';
+  const avgF = avg.toFixed(2); const dF = (delta||0).toFixed(2);
+  const zone = type==='metallic'?'esquina inferior izquierda (zona metálica)':
+    type==='ionic'?'esquina inferior derecha (zona iónica)':
+    type==='polar'?'región central, con tendencia al vértice covalente':
+    type==='none'?'no aplicable':'vértice superior (zona covalente no polar)';
+  return `El punto <strong>${eA.sym}–${eB.sym}</strong> se sitúa con χ̄ = <strong>${avgF}</strong> (eje X) y Δχ = <strong>${dF}</strong> (eje Y) en la <em>${zone}</em> del triángulo.<br><br>${
+    type==='metallic'?`Baja electronegatividad promedio y escasa diferencia entre los átomos son la firma de los sistemas metálicos. En el triángulo, los metales puros se concentran en el vértice inferior izquierdo porque sus electrones están débilmente retenidos y son esencialmente equivalentes entre sí.`:
+    type==='ionic'?`La elevada Δχ = ${dF} desplaza el punto hacia la parte alta del triángulo (zona iónica). Cuanto mayor la diferencia, mayor la transferencia de carga. El promedio χ̄ = ${avgF} confirma que al menos uno de los átomos tiene electronegatividad suficientemente alta para atraer los electrones del otro.`:
+    type==='polar'?`La posición intermedia refleja el carácter mixto: ni transferencia total ni reparto equitativo. La mayor parte de los compuestos moleculares reales —agua, amoniaco, HF, dióxido de carbono— caen en esta región central del triángulo, lo que subraya su utilidad pedagógica.`:
+    type==='none'?`No es posible ubicar este par en el triángulo porque uno o ambos elementos carecen de electronegatividad definida.`:
+    `Δχ muy baja y χ̄ relativamente alta colocan este par en el vértice covalente. Esto es típico de la unión de un elemento consigo mismo (homonuclear) o de elementos con electronegatividades muy similares. La densidad electrónica del enlace es máxima entre los núcleos, sin preferencia hacia ninguno.`
+  }`;
+}
+
+function arkelCoords(avg, delta) {
+  const TL={x:22,y:275}, TR={x:338,y:275}, TA={x:180,y:24};
+  const tAvg = Math.max(0,Math.min(1,(avg-0.7)/3.3));
+  const tDelta = Math.max(0,Math.min(1,delta/3.3));
+  const bx = TL.x+tAvg*(TR.x-TL.x);
+  const by = TL.y+tAvg*(TR.y-TL.y);
+  return {x:Math.round(bx+tDelta*(TA.x-bx)), y:Math.round(by+tDelta*(TA.y-by))};
+}
+
+// ═══════════════════════════════════════════════════════
+// TABLA PERIÓDICA MINI
+// ═══════════════════════════════════════════════════════
+function buildPeriodicTable(gridId, side) {
+  const grid = document.getElementById(gridId);
+  if (!grid) return;
+  grid.innerHTML = '';
+  // 9 rows × 18 cols (rows 1-7 = main, 8 = lanthanides, 9 = actinides)
+  // We'll build a flat 9×18 map first
+  const map = {};
+  for (const [sym, el] of Object.entries(ELEMENTS)) {
+    map[`${el.row},${el.col}`] = sym;
+  }
+  // Special La/Ac placeholders in main table
+  const mainRows = [1,2,3,4,5,6,7];
+  // For rows 6+7, col3 = La*/Ac*
+  for (let row = 1; row <= 9; row++) {
+    for (let col = 1; col <= 18; col++) {
+      const cell = document.createElement('div');
+      const sym = map[`${row},${col}`];
+      if (!sym) {
+        // Gap cells
+        if ((row<=7) && (col>=3 && col<=12) && (row<=3)) {
+          cell.className = 'pt-cell empty';
+          cell.style.background = 'transparent';
+        } else if (row===6 && col===3) {
+          cell.className = 'pt-cell type-lanthanide';
+          cell.textContent = 'La*';
+          cell.title = 'Lantánidos (ver fila 8)';
+          cell.style.fontSize='7px';
+        } else if (row===7 && col===3) {
+          cell.className = 'pt-cell type-actinide';
+          cell.textContent = 'Ac*';
+          cell.title = 'Actínidos (ver fila 9)';
+          cell.style.fontSize='7px';
+        } else if (row===8 && col<3) {
+          cell.className = 'pt-cell empty';
+        } else if (row===9 && col<3) {
+          cell.className = 'pt-cell empty';
+        } else if (row<=7 && (col>=3&&col<=12) && row>=2 && row<=3) {
+          cell.className = 'pt-cell empty';
+        } else {
+          cell.className = 'pt-cell empty';
+        }
+      } else {
+        const el = ELEMENTS[sym];
+        cell.className = `pt-cell type-${el.type}`;
+        cell.textContent = sym;
+        cell.title = `${el.name} (Z=${el.an})`;
+        cell.onclick = () => selectElement(sym, side);
+        cell.dataset.sym = sym;
+        cell.id = `ptcell-${side}-${sym}`;
+      }
+      grid.appendChild(cell);
+    }
+  }
+  // Add separator row between period 7 and lanthanides
+  // Already handled by the 9-row layout
+}
+
+// Build legend once
+function buildLegend() {
+  const lg = document.getElementById('pt-legend');
+  if (!lg) return;
+  const types = [
+    {key:'metal',label:'Metal',color:'#2a3a5c'},
+    {key:'nonmetal',label:'No metal',color:'#1e4a38'},
+    {key:'metalloid',label:'Metaloide',color:'#3a3520'},
+    {key:'noble',label:'Gas noble',color:'#2a2040'},
+    {key:'lanthanide',label:'Lantánido',color:'#2a2a3a'},
+    {key:'actinide',label:'Actínido',color:'#3a2a2a'},
+  ];
+  lg.innerHTML = types.map(t=>
+    `<div class="pt-legend-item"><div class="pt-legend-swatch" style="background:${t.color}"></div>${t.label}</div>`
+  ).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+// UI STATE
+// ═══════════════════════════════════════════════════════
+let selectedA = null, selectedB = null;
+
+function setMode(side, mode) {
+  document.getElementById(`mode-${side}-search`).style.display = mode==='search'?'block':'none';
+  document.getElementById(`mode-${side}-table`).style.display  = mode==='table'?'block':'none';
+  const tabs = document.getElementById(`card-${side}`).querySelectorAll('.sel-tab');
+  tabs[0].classList.toggle('active', mode==='search');
+  tabs[1].classList.toggle('active', mode==='table');
+}
+
+function renderDropdown(query, ddId, side) {
+  const dd = document.getElementById(ddId);
+  if (!query || query.length < 1) { dd.classList.remove('open'); return; }
+  const q = query.toLowerCase().trim();
+  const matches = Object.values(ELEMENTS).filter(e=>
+    e.name.toLowerCase().includes(q) ||
+    e.sym.toLowerCase().includes(q) ||
+    String(e.an).startsWith(q)
+  ).sort((a,b)=>a.an-b.an).slice(0,14);
+  if (!matches.length) {
+    dd.innerHTML='<div class="dropdown-item"><span class="dname" style="color:var(--muted)">Sin resultados</span></div>';
+    dd.classList.add('open'); return;
+  }
+  dd.innerHTML = matches.map(e=>
+    `<div class="dropdown-item" data-sym="${e.sym}" onclick="selectElement('${e.sym}','${side}')">
+      <span class="sym">${e.sym}</span>
+      <span class="dname">${e.name}</span>
+      <span class="dan">Z=${e.an} · ${e.mass}u</span>
+    </div>`
+  ).join('');
+  dd.classList.add('open');
+}
+
+function selectElement(sym, side) {
+  const el = ELEMENTS[sym];
+  if (!el) return;
+  if (side==='a') {
+    selectedA = el;
+    document.getElementById('inp-a').value = `${el.sym} — ${el.name}`;
+    document.getElementById('dd-a').classList.remove('open');
+    // Highlight in both tables
+    document.querySelectorAll('[id^="ptcell-a-"]').forEach(c=>c.classList.remove('selected'));
+    const cell = document.getElementById(`ptcell-a-${sym}`);
+    if (cell) cell.classList.add('selected');
+  } else {
+    selectedB = el;
+    document.getElementById('inp-b').value = `${el.sym} — ${el.name}`;
+    document.getElementById('dd-b').classList.remove('open');
+    document.querySelectorAll('[id^="ptcell-b-"]').forEach(c=>c.classList.remove('selected'));
+    const cell = document.getElementById(`ptcell-b-${sym}`);
+    if (cell) cell.classList.add('selected');
+  }
+  updateDisplay(side, el);
+  if (selectedA && selectedB) analyze();
+}
+
+function updateDisplay(side, el) {
+  document.getElementById(`disp-${side}`).classList.add('visible');
+  document.getElementById(`sym-${side}`).textContent = el.sym;
+  document.getElementById(`name-${side}`).textContent = el.name;
+  document.getElementById(`detail-${side}`).textContent =
+    `Z=${el.an} · ${el.mass} u · P${el.row <= 7 ? el.row : (el.type==='lanthanide'?6:7)} · ${
+      {metal:'Metal',nonmetal:'No metal',metalloid:'Metaloide',noble:'Gas noble',lanthanide:'Lantánido',actinide:'Actínido'}[el.type]
+    }`;
+  document.getElementById(`chi-${side}-val`).textContent = el.χP != null ? el.χP.toFixed(2) : 'N/D';
+  document.getElementById(`ar-${side}-val`).textContent  = el.χAR != null ? `AR: ${el.χAR.toFixed(2)}` : 'AR: N/D';
+}
+
+function analyze() {
+  const eA=selectedA, eB=selectedB;
+  const bd = getBondData(eA, eB);
+  document.getElementById('placeholder').style.display='none';
+  document.getElementById('result-panel').classList.add('active');
+
+  // Banner
+  const banner = document.getElementById('bond-banner');
+  banner.className = `bond-type-banner bond-${bd.type}`;
+  document.getElementById('bond-icon').textContent = bd.icon;
+  document.getElementById('bond-title').textContent = bd.label;
+  document.getElementById('bond-sub').textContent = bd.sub;
+  const dvEl = document.getElementById('bond-delta-val');
+  dvEl.className = `bond-delta-val bond-${bd.type}`;
+  dvEl.textContent = bd.delta != null ? bd.delta.toFixed(2) : '—';
+
+  // Chi compare
+  document.getElementById('chi-comp-name-a').textContent = eA.sym;
+  document.getElementById('chi-comp-val-a').textContent  = eA.χP != null ? eA.χP.toFixed(2) : 'N/D';
+  document.getElementById('chi-comp-ar-a').textContent   = eA.χAR != null ? `AR: ${eA.χAR.toFixed(2)}` : '';
+  document.getElementById('chi-comp-name-b').textContent = eB.sym;
+  document.getElementById('chi-comp-val-b').textContent  = eB.χP != null ? eB.χP.toFixed(2) : 'N/D';
+  document.getElementById('chi-comp-ar-b').textContent   = eB.χAR != null ? `AR: ${eB.χAR.toFixed(2)}` : '';
+  document.getElementById('chi-comp-delta').textContent  = bd.delta != null ? bd.delta.toFixed(2) : '—';
+  document.getElementById('chi-avg').textContent         = bd.avg != null ? `χ̄ = ${bd.avg.toFixed(2)}` : '';
+
+  // Delta bar
+  if (bd.delta != null) {
+    const pct = Math.min(100,(bd.delta/3.3)*100);
+    setTimeout(()=>{ document.getElementById('delta-bar-fill').style.width=pct+'%'; },80);
+  } else {
+    document.getElementById('delta-bar-fill').style.width='0%';
+  }
+
+  // Explanation
+  const expBlock = document.getElementById('explain-chi');
+  expBlock.className = `explain-block ${bd.type}`;
+  expBlock.innerHTML = getExplanation(bd, eA, eB);
+
+  // Arkel
+  document.getElementById('arkel-avg').textContent   = bd.avg != null ? bd.avg.toFixed(2) : '—';
+  document.getElementById('arkel-delta').textContent = bd.delta != null ? bd.delta.toFixed(2) : '—';
+  document.getElementById('arkel-desc').innerHTML    = getArkelDesc(bd, eA, eB);
+
+  if (bd.avg != null && bd.delta != null) {
+    const c = arkelCoords(bd.avg, bd.delta);
+    document.getElementById('arkel-point').setAttribute('cx', c.x);
+    document.getElementById('arkel-point').setAttribute('cy', c.y);
+    document.getElementById('arkel-point-inner').setAttribute('cx', c.x);
+    document.getElementById('arkel-point-inner').setAttribute('cy', c.y);
+    const lbl = document.getElementById('arkel-point-label');
+    lbl.setAttribute('x', c.x < 200 ? c.x+10 : c.x-38);
+    lbl.setAttribute('y', c.y-11);
+    lbl.textContent = `${eA.sym}–${eB.sym}`;
+  } else {
+    ['arkel-point','arkel-point-inner'].forEach(id=>{
+      document.getElementById(id).setAttribute('cx',-200);
+      document.getElementById(id).setAttribute('cy',-200);
+    });
+  }
+
+  document.getElementById('sci-note-text').innerHTML = SCI_NOTES[bd.type] || SCI_NOTES.none;
+  updateShareURL();
+}
+
+function loadExample(symA, symB) {
+  selectElement(symA,'a');
+  selectElement(symB,'b');
+}
+
+// ═══════════════════════════════════════════════════════
+// SHARE FUNCTIONS
+// ═══════════════════════════════════════════════════════
+function openShare() {
+  updateShareURL();
+  document.getElementById('share-modal').classList.add('open');
+}
+function closeShare() {
+  document.getElementById('share-modal').classList.remove('open');
+}
+function closeShareIfOutside(e) {
+  if (e.target === document.getElementById('share-modal')) closeShare();
+}
+
+function updateShareURL() {
+  const box = document.getElementById('share-url-box');
+  if (selectedA && selectedB) {
+    const base = window.location.href.split('?')[0];
+    const url = `${base}?a=${selectedA.sym}&b=${selectedB.sym}`;
+    box.textContent = url;
+  } else {
+    box.textContent = 'Selecciona dos elementos primero';
+  }
+}
+
+function copySource() {
+  const src = document.documentElement.outerHTML;
+  navigator.clipboard.writeText(src).then(()=>{
+    const btn = document.getElementById('copy-src-btn');
+    btn.textContent='¡Copiado!'; btn.classList.add('success');
+    setTimeout(()=>{ btn.textContent='Copiar'; btn.classList.remove('success'); },2500);
+  }).catch(()=>alert('No se pudo copiar automáticamente. Usa Ctrl+A → Ctrl+C en el código fuente de la página.'));
+}
+
+function downloadFile() {
+  const src = '<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+  const blob = new Blob([src],{type:'text/html'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'enlace_quimico.html';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function copyURL() {
+  const box = document.getElementById('share-url-box');
+  const url = box.textContent;
+  if (!url || url.includes('Selecciona')) return;
+  navigator.clipboard.writeText(url).then(()=>{
+    const btn = document.getElementById('copy-url-btn');
+    btn.textContent='¡Copiado!'; btn.classList.add('success');
+    setTimeout(()=>{ btn.textContent='Copiar'; btn.classList.remove('success'); },2500);
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+// URL PARAMS — restore state from ?a=Na&b=Cl
+// ═══════════════════════════════════════════════════════
+function restoreFromURL() {
+  const params = new URLSearchParams(window.location.search);
+  const a = params.get('a'), b = params.get('b');
+  if (a && ELEMENTS[a]) selectElement(a,'a');
+  if (b && ELEMENTS[b]) selectElement(b,'b');
+}
+
+// ═══════════════════════════════════════════════════════
+// INPUT LISTENERS
+// ═══════════════════════════════════════════════════════
+document.getElementById('inp-a').addEventListener('input',function(){ renderDropdown(this.value,'dd-a','a'); });
+document.getElementById('inp-b').addEventListener('input',function(){ renderDropdown(this.value,'dd-b','b'); });
+document.addEventListener('click',function(e){
+  if (!e.target.closest('#card-a')) document.getElementById('dd-a').classList.remove('open');
+  if (!e.target.closest('#card-b')) document.getElementById('dd-b').classList.remove('open');
+});
+
+function setupKeyNav(inpId, ddId, side) {
+  const inp = document.getElementById(inpId);
+  inp.addEventListener('keydown',function(e){
+    const dd = document.getElementById(ddId);
+    const items = [...dd.querySelectorAll('.dropdown-item[data-sym]')];
+    let idx = items.indexOf(dd.querySelector('.dropdown-item.active'));
+    if (e.key==='ArrowDown'){e.preventDefault();idx=Math.min(idx+1,items.length-1);}
+    else if (e.key==='ArrowUp'){e.preventDefault();idx=Math.max(idx-1,0);}
+    else if (e.key==='Enter'){const sym=items[idx]?.dataset.sym;if(sym)selectElement(sym,side);return;}
+    else return;
+    items.forEach((it,i)=>it.classList.toggle('active',i===idx));
+    items[idx]?.scrollIntoView({block:'nearest'});
+  });
+}
+setupKeyNav('inp-a','dd-a','a');
+setupKeyNav('inp-b','dd-b','b');
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+buildPeriodicTable('pt-a','a');
+buildPeriodicTable('pt-b','b');
+buildLegend();
+restoreFromURL();
+</script>
+</body>
+</html>
